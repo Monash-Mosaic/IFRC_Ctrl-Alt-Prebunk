@@ -80,7 +80,7 @@ it('resumes the five-question feed and counts both new scored posts before showi
 
   expect(screen.getByText('Echo’s onboarding example')).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Snow-covered trees beside a frozen lake' }))
-    .toHaveAttribute('src', expect.stringContaining('echo-post-img.jpg'));
+    .toHaveAttribute('src', expect.stringContaining('echo-post-img.webp'));
   const commentsButton = screen.getByRole('button', { name: 'comments' });
   expect(commentsButton).toHaveTextContent('comments');
   expect(commentsButton).toHaveAccessibleDescription('readAndReply');

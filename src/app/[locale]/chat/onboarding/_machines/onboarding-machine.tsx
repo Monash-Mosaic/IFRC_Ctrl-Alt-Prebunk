@@ -231,7 +231,7 @@ export const useOnboardingMachine = (
                     name: 'Echo',
                     handle: '@climate_truth_warrior',
                     contentKey: 'echoPost',
-                    mediaUrl: '/images/example/echo-post-img.jpg',
+                    mediaUrl: '/images/example/echo-post-img.webp',
                     mediaType: 'image',
                   }),
                 ],

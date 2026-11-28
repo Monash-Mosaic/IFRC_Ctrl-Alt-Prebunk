@@ -64,16 +64,24 @@ export default function OnboardingConversation({
                 )}
               />
             );
-          case 'post':
+          case 'post': {
+            const { contentKey, mediaUrl, mediaType } = message.post;
+            // Existing Paula transcripts may still reference the old JPEG path.
+            const photoUrl =
+              mediaUrl === '/images/example/echo-post-img.jpg'
+                ? '/images/example/echo-post-img.webp'
+                : mediaUrl;
+
             return (
               <PostMessage
                 key={message.id}
                 user={sender}
-                content={posts[message.post.contentKey as keyof typeof posts] as ReactNode}
-                mediaUrl={message.post.mediaUrl}
-                mediaType={message.post.mediaType}
+                content={posts[contentKey as keyof typeof posts] as ReactNode}
+                mediaUrl={photoUrl}
+                mediaType={mediaType}
               />
             );
+          }
           case 'typing':
             return (
               <TypingMessage
