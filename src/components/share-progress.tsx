@@ -3,6 +3,7 @@
 import { useCallback, useRef } from 'react';
 // import { toPng, toBlob } from 'html-to-image';
 
+import FinalCredibilityMeter from '@/components/final-credibility-meter';
 import Title from '@/components/title';
 import { GAME_URL } from '@/lib/share-links';
 import { getSimulationOutcome } from '@/lib/simulation-outcome';
@@ -109,6 +110,8 @@ export default function ShareProgress({
               {outcomeLabel}
             </p>
           </div>
+
+          <FinalCredibilityMeter className="mt-4 sm:mt-5" />
 
           <p className="mt-4 text-xs font-medium text-slate-500 sm:mt-5 sm:text-sm">
             Play at {GAME_URL}

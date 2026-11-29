@@ -1,5 +1,5 @@
 import React from 'react';
-import { render, screen } from '@/test-utils/test-utils';
+import { render, screen, within } from '@/test-utils/test-utils';
 import userEvent from '@testing-library/user-event';
 import GameComplete, {OUTCOME_LABELS, OUTCOME_MESSAGES} from '@/components/game-complete';
 import { useCredibilityStore } from '@/lib/use-credibility-store';
@@ -56,8 +56,8 @@ describe('GameComplete', () => {
       render(<GameComplete correctAnswers={2} totalQuestions={7} restartGame={jest.fn()} />);
 
       const meter = screen.getByRole('meter', { name: 'Final credibility' });
-      expect(meter).toHaveAttribute('value', '0');
-      expect(meter).toHaveAttribute('max', '3');
+      expect(meter).toHaveAttribute('aria-valuenow', '0');
+      expect(meter).toHaveAttribute('aria-valuemax', '3');
       expect(screen.queryByText('0/3')).not.toBeInTheDocument();
     } finally {
       useCredibilityStore.setState(originalCredibility);
@@ -127,6 +127,9 @@ describe('GameComplete', () => {
 
     expect(await screen.findByText('Share your progress')).toBeInTheDocument();
     expect(screen.getByText(/Share or download a snapshot of your results/i)).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId('react-modal')).getByRole('meter', { name: 'Final credibility' })
+    ).toBeInTheDocument();
   });
 
   it('downloads image when Download is clicked', async () => {
@@ -139,6 +142,9 @@ describe('GameComplete', () => {
     await user.click(await screen.findByRole('button', { name: /download/i }));
 
     expect(mockToPng).toHaveBeenCalled();
+    expect(
+      within(mockToPng.mock.lastCall?.[0]).getByRole('meter', { name: 'Final credibility' })
+    ).toBeInTheDocument();
   });
 
   it('shares image when Share is clicked', async () => {
@@ -160,6 +166,9 @@ describe('GameComplete', () => {
     await user.click(await screen.findByRole('button', { name: /^share$/i }));
 
     expect(mockToBlob).toHaveBeenCalled();
+    expect(
+      within(mockToBlob.mock.lastCall?.[0]).getByRole('meter', { name: 'Final credibility' })
+    ).toBeInTheDocument();
     expect(shareMock).toHaveBeenCalled();
   });
 });

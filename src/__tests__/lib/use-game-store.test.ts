@@ -1,6 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { createGameStore } from '@/lib/use-game-store';
 import { storage, STORAGE_KEYS } from '@/lib/local-storage';
+import { useCredibilityStore } from '@/lib/use-credibility-store';
 
 // Mock localStorage
 const localStorageMock = (() => {
@@ -80,6 +81,27 @@ describe('useGameStore', () => {
     expect(game.setAnswer('post-3', 'like')).toBe(false);
     game.resetGame();
     expect(game.getNumQuestions()).toBe(3);
+  });
+
+  it('saves the final credibility once and clears it on restart', () => {
+    const original = useCredibilityStore.getState();
+    useCredibilityStore.setState({ credibility: 0, initialCredibility: 3 });
+
+    try {
+      const game = createGameStore({ questions: ['post-1'] }).getState();
+      expect(game.finishGame()).toBe(false);
+      game.setAnswer('post-1', 'like');
+      expect(game.finishGame()).toBe(true);
+      useCredibilityStore.setState({ credibility: 2 });
+      expect(game.finishGame()).toBe(false);
+
+      const restored = createGameStore().getState();
+      expect(restored.finalCredibility).toEqual({ value: 0, maximum: 3 });
+      restored.resetGame();
+      expect(createGameStore().getState().finalCredibility).toBeNull();
+    } finally {
+      useCredibilityStore.setState(original);
+    }
   });
 
   it('should not overwrite existing answers (immutability)', () => {

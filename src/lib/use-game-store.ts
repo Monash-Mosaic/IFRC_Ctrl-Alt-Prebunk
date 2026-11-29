@@ -2,7 +2,13 @@ import { useSyncExternalStore } from 'react';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { type AlexReply, STORAGE_KEYS, storage, subscribeToStorageKeys } from './local-storage';
+import { useCredibilityStore } from './use-credibility-store';
 import type { ContentBase, ContentId } from '@/contents/en';
+
+interface FinalCredibility {
+  value: number;
+  maximum: number;
+}
 
 interface GameState {
   answers: Record<string, string>;
@@ -11,6 +17,7 @@ interface GameState {
   questionStore: Record<ContentId, ContentBase>;
   gameCompleted: boolean;
   correctAnswers: number;
+  finalCredibility: FinalCredibility | null;
 }
 
 interface GameStore extends GameState {
@@ -133,6 +140,20 @@ export function useCompletedFeedTotal() {
   );
 }
 
+export function useSavedFinalCredibility() {
+  const value = useSyncExternalStore(
+    subscribeToSavedProgress,
+    () => readSavedProgress()?.finalCredibility?.value ?? null,
+    () => null
+  );
+  const maximum = useSyncExternalStore(
+    subscribeToSavedProgress,
+    () => readSavedProgress()?.finalCredibility?.maximum ?? null,
+    () => null
+  );
+  return { value, maximum };
+}
+
 export function getQuizScore(feedCorrect: number, feedTotal: number, alexReply: AlexReply | null) {
   return {
     correctAnswers: feedCorrect + (alexReply === 'right' ? 1 : 0),
@@ -145,6 +166,7 @@ const initialGameState = {
   currentQuestionIndex: 0,
   gameCompleted: false,
   correctAnswers: 0,
+  finalCredibility: null,
 };
 
 export const createGameStore = (initialState?: Partial<GameState>) =>
@@ -204,7 +226,11 @@ export const createGameStore = (initialState?: Partial<GameState>) =>
         finishGame: () => {
           const { gameCompleted, questions, isAnswered } = get();
           if (gameCompleted || questions.length === 0 || !questions.every(isAnswered)) return false;
-          set({ gameCompleted: true });
+          const { credibility, initialCredibility } = useCredibilityStore.getState();
+          set({
+            gameCompleted: true,
+            finalCredibility: { value: credibility, maximum: initialCredibility },
+          });
           return true;
         },
         isGameCompleted: () => {
@@ -250,6 +276,7 @@ export const createGameStore = (initialState?: Partial<GameState>) =>
           currentQuestionIndex: state.currentQuestionIndex,
           gameCompleted: state.gameCompleted,
           correctAnswers: state.correctAnswers,
+          finalCredibility: state.finalCredibility,
         }),
       }
     )
