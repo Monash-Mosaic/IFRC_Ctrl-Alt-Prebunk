@@ -2,7 +2,7 @@ import { act, render, screen } from '@/test-utils/test-utils';
 import ChatPage from '@/app/[locale]/chat/page';
 import { STORAGE_KEYS, storage } from '@/lib/local-storage';
 
-it('offers Paula’s saved conversation immediately after onboarding and until restart', () => {
+it('keeps Paula visible and disables the conversation from completion until restart', () => {
   storage.clear();
   render(<ChatPage />);
 
@@ -19,11 +19,12 @@ it('offers Paula’s saved conversation immediately after onboarding and until r
     storage.setItem(STORAGE_KEYS.ONBOARDING_COMPLETED, true);
   });
 
-  expect(screen.getByRole('link', { name: 'paula' })).toHaveAttribute('href', '/chat/onboarding');
+  expect(screen.getByRole('button', { name: 'paula onboardingComplete' })).toBeDisabled();
+  expect(screen.queryByRole('link', { name: /paula/ })).not.toBeInTheDocument();
 
   act(() => storage.setItem(STORAGE_KEYS.GAME_STATE, { state: { gameCompleted: true } }));
 
-  expect(screen.getByRole('link', { name: 'paula' })).toHaveAttribute('href', '/chat/onboarding');
+  expect(screen.getByRole('button', { name: 'paula onboardingComplete' })).toBeDisabled();
 
   act(() => {
     storage.removeItem(STORAGE_KEYS.GAME_STATE);
@@ -34,12 +35,12 @@ it('offers Paula’s saved conversation immediately after onboarding and until r
   expect(screen.getByRole('link', { name: 'paula newMessage' })).toBeInTheDocument();
 });
 
-it('does not list a Paula conversation after results when there is no saved transcript', () => {
+it('shows the disabled completion status after results when there is no saved conversation', () => {
   storage.clear();
   storage.setItem(STORAGE_KEYS.ONBOARDING_COMPLETED, true);
   storage.setItem(STORAGE_KEYS.GAME_STATE, { state: { gameCompleted: true } });
 
   render(<ChatPage />);
 
-  expect(screen.queryByText('paula')).not.toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'paula onboardingComplete' })).toBeDisabled();
 });

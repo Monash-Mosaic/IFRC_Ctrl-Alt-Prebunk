@@ -223,15 +223,8 @@ describe('OnboardingFlow practice question', () => {
     expect(mockMoveToNextQuestion).not.toHaveBeenCalled();
     expect(mockReplace).toHaveBeenCalledWith('/');
     expect(window.localStorage.getItem(STORAGE_KEYS.ONBOARDING_COMPLETED)).toBe('true');
-    expect(storage.getItem(STORAGE_KEYS.PAULA_CHAT_HISTORY)).toMatchObject({
-      messages: [
-        { sender: 'paula', text: 'step1.greeting' },
-        { sender: 'user', text: 'step1.option3' },
-        { sender: 'paula', text: 'practice.explanation' },
-      ],
-      practiceAnswer: 'opt-a',
-      finalReply: 'step3.option1',
-    });
+    expect(storage.getItem(STORAGE_KEYS.CHAT_ONBOARDING_STATE)).toBeNull();
+    expect(storage.getItem(STORAGE_KEYS.PAULA_CHAT_HISTORY)).toBeNull();
   });
 
   it('returns to locale home without starting the quiz', () => {

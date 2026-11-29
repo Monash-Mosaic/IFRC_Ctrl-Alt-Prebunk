@@ -19,14 +19,12 @@ export const practiceItem = CONTENTS.en.practiceContent['example-mcq'] as MCQCon
 interface OnboardingConversationProps {
   messages: ReadonlyArray<Message>;
   practiceAnswer?: string | null;
-  finalReply?: string;
   children?: ReactNode;
 }
 
 export default function OnboardingConversation({
   messages,
   practiceAnswer,
-  finalReply,
   children,
 }: OnboardingConversationProps) {
   const locale = useLocale();
@@ -66,7 +64,7 @@ export default function OnboardingConversation({
             );
           case 'post': {
             const { contentKey, mediaUrl, mediaType } = message.post;
-            // Existing Paula transcripts may still reference the old JPEG path.
+            // A saved in-progress tutorial may still reference the old JPEG path.
             const photoUrl =
               mediaUrl === '/images/example/echo-post-img.jpg'
                 ? '/images/example/echo-post-img.webp'
@@ -115,7 +113,6 @@ export default function OnboardingConversation({
           />
         </>
       )}
-      {finalReply && <UserTextMessage displayText={t(finalReply)} senderAvatar={playerAvatar} />}
     </>
   );
 }

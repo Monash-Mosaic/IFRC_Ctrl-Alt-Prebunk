@@ -6,7 +6,6 @@ import { initialContextValue, useOnboardingMachine } from '../_machines/onboardi
 import OptionButton from './option-button';
 import type { OnboardingOptionEvent, OnboardingContext } from '../_machines/onboarding-machine';
 import OnboardingConversation, { practiceItem } from './onboarding-conversation';
-import type { OnboardingHistory } from '../_lib/onboarding-history';
 import { STORAGE_KEYS, getStorage, storage as localStorage } from '@/lib/local-storage';
 import { useRouter } from '@/i18n/routing';
 import MCQPostMessage from '@/components/newfeeds/mcq-post-message';
@@ -50,15 +49,6 @@ export default function OnboardingFlow() {
 
   useEffect(() => {
     if (isCompleted) {
-      const history: OnboardingHistory = {
-        messages: state.context.messages.filter((message) => message.type !== 'typing'),
-        practiceAnswer: exampleAnswer,
-        finalReply:
-          'optionText' in state.event && typeof state.event.optionText === 'string'
-            ? state.event.optionText
-            : undefined,
-      };
-      localStorage.setItem(STORAGE_KEYS.PAULA_CHAT_HISTORY, history);
       storage.removeItem();
       localStorage.setItem(STORAGE_KEYS.ONBOARDING_COMPLETED, true);
       router.replace('/');

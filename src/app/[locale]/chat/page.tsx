@@ -8,7 +8,6 @@ import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/routing';
 import { useAlexChat } from '@/lib/use-alex-chat';
 import { useGameCompleted, useOnboardingCompleted } from '@/lib/use-game-store';
-import { useHasOnboardingHistory } from './onboarding/_lib/onboarding-history';
 
 interface ChatListItemProps {
   name: string;
@@ -44,8 +43,10 @@ function ChatListItem({
       </span>
       {subText && (
         <span className="flex items-center gap-2 text-end">
-          <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />
-          <span className="text-sm font-medium text-red-600">{subText}</span>
+          {!isComplete && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />}
+          <span className={cn('text-sm font-medium', isComplete ? 'text-slate-600' : 'text-red-600')}>
+            {subText}
+          </span>
         </span>
       )}
       {isReview && (
@@ -80,8 +81,6 @@ export default function ChatPage() {
   const [alexChat] = useAlexChat();
   const gameCompleted = useGameCompleted();
   const onboardingCompleted = useOnboardingCompleted();
-  const hasOnboardingHistory = useHasOnboardingHistory();
-  const canReviewPaula = onboardingCompleted && hasOnboardingHistory;
   const alexOpen = alexChat.notified || alexChat.reply !== null;
 
   return (
@@ -91,16 +90,13 @@ export default function ChatPage() {
       </div>
       <div className="mx-auto flex items-start h-[calc(100vh-10rem)] max-w-md flex-col w-full">
         <div className="w-full space-y-4 pt-4">
-          {(!gameCompleted || canReviewPaula) && (
-            <ChatListItem
-              name={t('paula')}
-              avatar={<PaulaAvatar />}
-              subText={onboardingCompleted ? undefined : t('newMessage')}
-              isComplete={onboardingCompleted && !canReviewPaula}
-              isReview={canReviewPaula}
-              href="/chat/onboarding"
-            />
-          )}
+          <ChatListItem
+            name={t('paula')}
+            avatar={<PaulaAvatar />}
+            subText={t(onboardingCompleted ? 'onboardingComplete' : 'newMessage')}
+            isComplete={onboardingCompleted}
+            href="/chat/onboarding"
+          />
           {(!gameCompleted || alexChat.reply) && (
             <ChatListItem
               name={t('alex')}
