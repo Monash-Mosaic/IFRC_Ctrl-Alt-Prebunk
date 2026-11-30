@@ -178,7 +178,9 @@ describe('ShareContent', () => {
   });
 
   it('shares the actual result once the simulation is complete', async () => {
-    localStorage.setItem(STORAGE_KEYS.GAME_STATE, gameState(3, true));
+    const savedGame = JSON.parse(gameState(3, true));
+    savedGame.state.finalCredibility = { value: 2, maximum: 3 };
+    localStorage.setItem(STORAGE_KEYS.GAME_STATE, JSON.stringify(savedGame));
     const share = jest.fn().mockResolvedValue(undefined);
     setNavigator({ share, canShare: jest.fn(() => true) });
     mockToBlob.mockResolvedValue(new Blob(['image'], { type: 'image/png' }));
@@ -193,6 +195,9 @@ describe('ShareContent', () => {
     // 3/5 = 60%, so the same tier the completion screen shows.
     expect(within(modal).getByText('3/5')).toBeInTheDocument();
     expect(within(modal).getByText('Prebunker')).toBeInTheDocument();
+    const meter = within(modal).getByRole('meter', { name: 'Final credibility' });
+    expect(meter).toHaveAttribute('aria-valuenow', '2');
+    expect(meter).toHaveAttribute('aria-valuemax', '3');
 
     await user.click(within(modal).getByRole('button', { name: /^share$/i }));
 

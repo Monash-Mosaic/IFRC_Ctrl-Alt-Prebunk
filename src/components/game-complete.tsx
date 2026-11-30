@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import Modal from 'react-modal';
+import FinalCredibilityMeter from '@/components/final-credibility-meter';
+import PhotoCreditsModal from '@/components/photo-credits-modal';
 import ShareProgressModal from '@/components/share-progress-modal';
 import { getSimulationOutcome } from '@/lib/simulation-outcome';
 
@@ -19,11 +21,12 @@ export default function GameComplete({
   restartGame,
 }: GameCompleteProps) {
   const [isShareModalOpen, setIsShareModalOpen] = useState(false);
+  const [isPhotoCreditsOpen, setIsPhotoCreditsOpen] = useState(false);
   const outcome = getSimulationOutcome(correctAnswers, totalQuestions);
 
   useEffect(() => {
     if (typeof window !== 'undefined' && typeof Modal.setAppElement === 'function') {
-      Modal.setAppElement(document.body);
+      Modal.setAppElement(document.getElementById('root') ?? document.body);
     }
   }, []);
 
@@ -45,7 +48,9 @@ export default function GameComplete({
           </p>
         </div>
 
-        <div className="mt-10 flex flex-col gap-4">
+        <FinalCredibilityMeter className="mt-6" />
+
+        <div className="mt-8 flex flex-col gap-4">
           <a
             href="https://wdr26.org/en"
             target="_blank"
@@ -95,6 +100,17 @@ export default function GameComplete({
         by Pablo Stanley
       </p>
 
+      <div className="max-w-sm">
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => setIsPhotoCreditsOpen(true)}
+          className="min-h-11 cursor-pointer px-3 text-xs text-slate-600 underline underline-offset-2 hover:text-[#011E41] focus-visible:outline-2 focus-visible:outline-offset-2"
+        >
+          Photo credits
+        </button>
+      </div>
+      <PhotoCreditsModal isOpen={isPhotoCreditsOpen} onClose={() => setIsPhotoCreditsOpen(false)} />
       <ShareProgressModal
         isOpen={isShareModalOpen}
         onClose={() => setIsShareModalOpen(false)}

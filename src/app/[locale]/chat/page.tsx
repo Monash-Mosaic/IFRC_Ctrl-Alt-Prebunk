@@ -1,19 +1,21 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { ChevronRight } from 'lucide-react';
 import PaulaAvatar from './onboarding/_icons/paula-avatar';
 import AlexAvatar from './onboarding/_icons/alex-avatar';
 import { cn } from '@/lib/utils';
 import { Link } from '@/i18n/routing';
 import { useAlexChat } from '@/lib/use-alex-chat';
-import { useGameCompleted } from '@/lib/use-game-store';
+import { useGameCompleted, useOnboardingCompleted } from '@/lib/use-game-store';
 
 interface ChatListItemProps {
   name: string;
   avatar: React.ReactNode;
-  subText: string;
-  hasSubText?: boolean;
+  subText?: string;
   isDisabled?: boolean;
+  isComplete?: boolean;
+  isReview?: boolean;
   href: '/chat/onboarding' | '/chat/alex';
 }
 
@@ -21,31 +23,55 @@ function ChatListItem({
   name,
   avatar,
   subText,
-  hasSubText = false,
   isDisabled = false,
+  isComplete = false,
+  isReview = false,
   href,
 }: ChatListItemProps) {
-  return (
-    <Link
-      className={cn(
-        'flex items-center justify-between w-full rounded-3xl border border-dashed border-[#011E41] bg-[#E4EAF3] px-6 py-4 min-h-[60px]',
-        isDisabled && 'opacity-50 cursor-not-allowed'
-      )}
-      href={href}
-      onClick={(e) => {
-        if (isDisabled) e.preventDefault();
-      }}
-    >
-      <div className="flex items-center gap-3">
+  const className = cn(
+    'flex items-center justify-between w-full gap-3 rounded-3xl border border-dashed px-6 py-4 min-h-[60px]',
+    isComplete
+      ? 'cursor-default border-[#011E41]/50 bg-[#E4EAF3]/50'
+      : 'border-[#011E41] bg-[#E4EAF3]',
+    isDisabled && 'cursor-not-allowed opacity-50'
+  );
+  const content = (
+    <>
+      <span className={cn('flex items-center gap-3', isComplete && 'opacity-50')}>
         <span className="h-10 w-10 flex items-center justify-center">{avatar}</span>
         <span className="text-lg font-bold text-[#011E41]">{name}</span>
-      </div>
-      {hasSubText && (
-        <div className="right-6 flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-red-500"></span>
-          <span className="text-sm font-medium text-red-600">{subText}</span>
-        </div>
+      </span>
+      {subText && (
+        <span className="flex items-center gap-2 text-end">
+          {!isComplete && <span className="h-2 w-2 shrink-0 rounded-full bg-red-500" />}
+          <span className={cn('text-sm font-medium', isComplete ? 'text-slate-600' : 'text-red-600')}>
+            {subText}
+          </span>
+        </span>
       )}
+      {isReview && (
+        <ChevronRight
+          size={20}
+          className="shrink-0 text-[#011E41] rtl:rotate-180"
+          aria-hidden="true"
+        />
+      )}
+    </>
+  );
+
+  return isComplete ? (
+    <button type="button" className={className} disabled>
+      {content}
+    </button>
+  ) : (
+    <Link
+      className={className}
+      href={href}
+      onClick={(event) => {
+        if (isDisabled) event.preventDefault();
+      }}
+    >
+      {content}
     </Link>
   );
 }
@@ -54,6 +80,7 @@ export default function ChatPage() {
   const t = useTranslations('chat.list');
   const [alexChat] = useAlexChat();
   const gameCompleted = useGameCompleted();
+  const onboardingCompleted = useOnboardingCompleted();
   const alexOpen = alexChat.notified || alexChat.reply !== null;
 
   return (
@@ -66,16 +93,16 @@ export default function ChatPage() {
           <ChatListItem
             name={t('paula')}
             avatar={<PaulaAvatar />}
-            subText={t('newMessage')}
-            hasSubText={true}
+            subText={t(onboardingCompleted ? 'onboardingComplete' : 'newMessage')}
+            isComplete={onboardingCompleted}
             href="/chat/onboarding"
           />
           {(!gameCompleted || alexChat.reply) && (
             <ChatListItem
               name={t('alex')}
               avatar={<AlexAvatar />}
-              subText={alexOpen ? t('newMessage') : t('busy')}
-              hasSubText={!alexChat.reply}
+              subText={alexChat.reply ? undefined : t(alexOpen ? 'newMessage' : 'busy')}
+              isReview={alexChat.reply !== null}
               isDisabled={!alexOpen}
               href="/chat/alex"
             />

@@ -15,10 +15,10 @@ export default async function Header() {
           <div className="flex items-center gap-1">
             <a href={SOLFERINO_ACADEMY_URL}>
               <Image
-                src="/images/logos/IFRC-Solferino.png"
+                src="/images/logos/IFRC-Solferino.webp"
                 alt={t('ifrcLogoAlt')}
-                height={61.35}
-                width={223.67}
+                height={62}
+                width={224}
                 className="h-4 w-auto max-w-16 object-contain md:h-8 md:max-w-none"
               />
             </a>
@@ -39,10 +39,10 @@ export default async function Header() {
             className="rounded focus:outline-none focus:ring-2 focus:ring-[#E63946] focus:ring-offset-2"
           >
             <Image
-              src="/images/logos/Monash-MOSAIC.png"
+              src="/images/logos/Monash-MOSAIC.webp"
               alt={t('monashLogoAlt')}
-              height={655}
-              width={2747}
+              height={122}
+              width={512}
               className="h-7 w-auto max-w-28 object-contain md:h-9 md:max-w-none"
             />
           </a>

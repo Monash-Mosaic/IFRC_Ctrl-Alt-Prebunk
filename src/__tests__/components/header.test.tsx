@@ -51,7 +51,7 @@ describe('Header', () => {
     const logo = screen.getByAltText('IFRC Solferino Academy');
     expect(logo).toBeInTheDocument();
     expect(logo.closest('a')).toHaveAttribute('href', 'https://solferinoacademy.com/');
-    expect(logo).toHaveAttribute('src', '/images/logos/IFRC-Solferino.png');
+    expect(logo).toHaveAttribute('src', '/images/logos/IFRC-Solferino.webp');
   });
 
   it('renders the title link with responsive sizing and svg', async () => {
@@ -75,7 +75,7 @@ describe('Header', () => {
     const monashLogo = screen.getByAltText('Monash University MOSAIC');
     expect(monashLogo).toBeInTheDocument();
     expect(monashLogo.closest('a')).toHaveAttribute('href', 'https://www.mosaic-monash.ai/');
-    expect(monashLogo).toHaveAttribute('src', '/images/logos/Monash-MOSAIC.png');
+    expect(monashLogo).toHaveAttribute('src', '/images/logos/Monash-MOSAIC.webp');
   });
 
   it('matches snapshot', async () => {

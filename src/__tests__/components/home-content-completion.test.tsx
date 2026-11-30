@@ -9,6 +9,7 @@ import HomeContent from '@/components/home-content';
 import PointsCredibilityBar from '@/components/points-credibility-bar';
 import { defaultAlexChatState, type AlexChatState, STORAGE_KEYS, storage } from '@/lib/local-storage';
 import { useAlexChat } from '@/lib/use-alex-chat';
+import { useCredibilityStore } from '@/lib/use-credibility-store';
 import { DEFAULT_AVATAR_ID, PROFILE_AVATARS } from '@/lib/profile-avatars';
 import { useProfileStore } from '@/lib/use-profile-store';
 
@@ -158,17 +159,20 @@ describe('HomeContent game completion (real game store)', () => {
     window.localStorage.clear();
     setAlex(defaultAlexChatState);
 
-    (require('@/lib/use-credibility-store').useCredibilityStore as jest.Mock).mockReturnValue({
+    const credibility = {
       points: 0,
       credibility: 1,
       initialCredibility: 1,
+      clickedLinks: [],
       addPoints: jest.fn(),
       increaseCredibility: jest.fn(),
       decreaseCredibility: jest.fn(),
       initCredibility: jest.fn(),
       recordLinkClick: jest.fn(),
       resetCredibility: jest.fn(),
-    });
+    };
+    jest.mocked(useCredibilityStore).mockReturnValue(credibility);
+    jest.mocked(useCredibilityStore.getState).mockReturnValue(credibility);
   });
 
   async function answerFeed() {

@@ -80,7 +80,7 @@ it('resumes the five-question feed and counts both new scored posts before showi
 
   expect(screen.getByText('Echo’s onboarding example')).toBeInTheDocument();
   expect(screen.getByRole('img', { name: 'Snow-covered trees beside a frozen lake' }))
-    .toHaveAttribute('src', expect.stringContaining('echo-post-img.jpg'));
+    .toHaveAttribute('src', expect.stringContaining('echo-post-img.webp'));
   const commentsButton = screen.getByRole('button', { name: 'comments' });
   expect(commentsButton).toHaveTextContent('comments');
   expect(commentsButton).toHaveAccessibleDescription('readAndReply');
@@ -99,7 +99,7 @@ it('resumes the five-question feed and counts both new scored posts before showi
   expect(thread.getByText('yourReply')).toBeInTheDocument();
   expect(thread.getByRole('presentation')).toHaveAttribute(
     'src',
-    '/images/example/player-comment-avatar.webp'
+    '/images/example/player-comment-avatar.svg'
   );
   const feedbackReply = thread.getByRole('heading', { name: 'feedback' }).closest('article');
   expect(feedbackReply).toHaveFocus();

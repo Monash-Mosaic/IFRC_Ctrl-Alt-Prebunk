@@ -20,9 +20,9 @@ exports[`Header matches snapshot 1`] = `
             <img
               alt="IFRC Solferino Academy"
               class="h-4 w-auto max-w-16 object-contain md:h-8 md:max-w-none"
-              height="61.35"
-              src="/images/logos/IFRC-Solferino.png"
-              width="223.67"
+              height="62"
+              src="/images/logos/IFRC-Solferino.webp"
+              width="224"
             />
           </a>
         </div>
@@ -60,9 +60,9 @@ exports[`Header matches snapshot 1`] = `
           <img
             alt="Monash University MOSAIC"
             class="h-7 w-auto max-w-28 object-contain md:h-9 md:max-w-none"
-            height="655"
-            src="/images/logos/Monash-MOSAIC.png"
-            width="2747"
+            height="122"
+            src="/images/logos/Monash-MOSAIC.webp"
+            width="512"
           />
         </a>
       </div>
